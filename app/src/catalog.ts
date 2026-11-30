@@ -328,6 +328,7 @@ export const CATALOG: Record<string, Entry> = {
   "Les trajets à pied n'entrent pas dans une zone dont le mob hostile médian a plus de N niveaux au-dessus du haut de votre tranche de 5 niveaux (traversée : 5 fois plus chère). 0 = aucune zone évitée.": { en: "Walks don't go into a zone whose median hostile mob is more than N levels above the top of your 5-level band (crossing one costs 5 times more). 0 = no zone avoided." },
   "niv. {lo}–{hi}": { en: "lvl {lo}–{hi}" },
   "Zones pour le niveau {n}": { en: "Zones for level {n}" },
+  "Garder les zones de ce niveau": { en: "Keep zones for this level" },
   "Exclut les zones dont le mob médian est hors de {lo}–{hi} (les villes et zones choisies ne changent pas).": { en: "Excludes the zones whose median mob is outside {lo}–{hi} (cities and zones you chose stay as they are)." },
   "Retirer les exclusions": { en: "Clear exclusions" },
   "Race": { en: "Race", de: "Volk", es: "Raza", pt: "Raça", ru: "Раса", ko: "종족", zhCN: "种族", zhTW: "種族" },

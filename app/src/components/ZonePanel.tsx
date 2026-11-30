@@ -61,8 +61,15 @@ export function ZonePanel({ zones, preferred, forced, excluded, level, onChange 
     z?.levels ? t("niv. {lo}–{hi}", { lo: z.levels[0], hi: z.levels[2] }) : "";
   const where = (z: Zone | undefined) => [continent(z), levels(z)].filter(Boolean).join(" · ");
   // Quick set: excludes the zones whose median mob does not fit the level, keeping the cities
-  // (no levels) and the zones the player prefers or forces.
-  const [lo, hi] = [level - FIT_BELOW, level + FIT_ABOVE];
+  // (no levels) and the zones the player prefers or forces. The level starts at the guide's and
+  // can be typed.
+  const [fitTo, setFitTo] = useState(level);
+  const [seenLevel, setSeenLevel] = useState(level);
+  if (level !== seenLevel) {
+    setSeenLevel(level);
+    setFitTo(level);
+  }
+  const [lo, hi] = [fitTo - FIT_BELOW, fitTo + FIT_ABOVE];
   const fitLevel = () => {
     const chosen = new Set([...preferred, ...forced]);
     const out = zones
@@ -102,8 +109,19 @@ export function ZonePanel({ zones, preferred, forced, excluded, level, onChange 
   return (
     <div className="zone-panel-side">
       <div className="zone-quick">
+        <label>
+          {t("Niveau")}{" "}
+          <input
+            type="number"
+            min={1}
+            max={70}
+            value={fitTo}
+            onChange={(e) => setFitTo(Math.max(1, Math.min(70, Number(e.target.value) || 1)))}
+            style={{ width: "4.5em" }}
+          />
+        </label>
         <button onClick={fitLevel} title={t("Exclut les zones dont le mob médian est hors de {lo}–{hi} (les villes et zones choisies ne changent pas).", { lo, hi })}>
-          {t("Zones pour le niveau {n}", { n: level })}
+          {t("Garder les zones de ce niveau")}
         </button>
         <button className="link" disabled={excluded.length === 0} onClick={() => onChange(preferred, forced, [])}>
           {t("Retirer les exclusions")}
