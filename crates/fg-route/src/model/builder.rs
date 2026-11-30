@@ -48,6 +48,11 @@ impl<'a> QuestBuilder<'a> {
         if !self.concerns(row) {
             return Ok(None);
         }
+        // Without elite quests, those the game itself tags Elite are left out, whatever their
+        // objectives look like (Dark Vessels: objects among Jintha'Alor's elites).
+        if !self.params.allow_elite && super::elite_tags::ELITE.binary_search(&row.id).is_ok() {
+            return Err("tagged Elite in game");
+        }
         let skill = self.skill(row);
         self.check_rules(row, skill)?;
         let givers = self.givers(row)?;

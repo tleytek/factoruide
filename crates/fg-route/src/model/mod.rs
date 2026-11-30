@@ -5,6 +5,7 @@ mod chains;
 mod crowd;
 mod derive;
 mod dungeons;
+mod elite_tags;
 pub use dungeons::dungeon_levels;
 mod entities;
 mod explore;
