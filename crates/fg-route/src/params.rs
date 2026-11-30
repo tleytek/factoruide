@@ -581,7 +581,7 @@ impl Default for Params {
             common_item_sources: 100,
             common_item_time: 60.0,
             shortcuts: true,
-            zone_gap: 8.0,
+            zone_gap: 2.0,
             link_wait: 120.0,
             elite_kill_factor: 3.0,
             approx_sources: false,

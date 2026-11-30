@@ -521,6 +521,7 @@ export function ConfigForm({ options, initial, startCharacter, defaultLocale, on
                     preferred={params.preferred_zones}
                     forced={params.forced_zones}
                     excluded={params.excluded_zones}
+                    level={fromLevel}
                     onChange={(preferred_zones, forced_zones, excluded_zones) => setParams((p) => ({ ...p, preferred_zones, forced_zones, excluded_zones }))}
                   />
                 </div>

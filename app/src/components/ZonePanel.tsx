@@ -6,6 +6,8 @@ interface Zone {
   name: string;
   names?: Record<string, string>;
   continent: number;
+  /** Levels of its hostile mobs: 15th percentile, median, 85th percentile. */
+  levels?: [number, number, number];
 }
 
 interface Props {
@@ -13,8 +15,14 @@ interface Props {
   preferred: number[];
   forced: number[];
   excluded: number[];
+  /** The guide's start level: what the quick set fits the zones to. */
+  level: number;
   onChange: (preferred: number[], forced: number[], excluded: number[]) => void;
 }
+
+/** A zone fits a level when its median hostile mob is from 5 below to 3 above it. */
+const FIT_BELOW = 5;
+const FIT_ABOVE = 3;
 
 type State = "preferred" | "forced" | "excluded";
 
@@ -28,7 +36,7 @@ const STATES: { state: State; icon: string; action: string; group: string }[] = 
 ];
 
 /** Beside the map: one search to prefer, force or exclude a zone, and the zones chosen, by state. */
-export function ZonePanel({ zones, preferred, forced, excluded, onChange }: Props) {
+export function ZonePanel({ zones, preferred, forced, excluded, level, onChange }: Props) {
   const t = useT();
   const areaName = useAreaName();
   const [query, setQuery] = useState("");
@@ -48,6 +56,20 @@ export function ZonePanel({ zones, preferred, forced, excluded, onChange }: Prop
     onChange(next("preferred"), next("forced"), next("excluded"));
   };
   const toggle = (id: number, state: State) => put(id, stateOf(id) === state ? undefined : state);
+  // The levels of a zone, after its continent: "lvl 52–58".
+  const levels = (z: Zone | undefined) =>
+    z?.levels ? t("niv. {lo}–{hi}", { lo: z.levels[0], hi: z.levels[2] }) : "";
+  const where = (z: Zone | undefined) => [continent(z), levels(z)].filter(Boolean).join(" · ");
+  // Quick set: excludes the zones whose median mob does not fit the level, keeping the cities
+  // (no levels) and the zones the player prefers or forces.
+  const [lo, hi] = [level - FIT_BELOW, level + FIT_ABOVE];
+  const fitLevel = () => {
+    const chosen = new Set([...preferred, ...forced]);
+    const out = zones
+      .filter((z) => z.levels && !chosen.has(z.id) && (z.levels[1] < lo || z.levels[1] > hi))
+      .map((z) => z.id);
+    onChange(preferred, forced, [...new Set([...excluded, ...out])]);
+  };
 
   const group = ({ state, group: title }: (typeof STATES)[number]) =>
     lists[state].length > 0 && (
@@ -61,7 +83,7 @@ export function ZonePanel({ zones, preferred, forced, excluded, onChange }: Prop
             <li key={id}>
               <span className="zone-name">
                 {name(id)}
-                <small>{continent(byId.get(id))}</small>
+                <small>{where(byId.get(id))}</small>
               </span>
               {STATES.filter((o) => o.state !== state).map((o) => (
                 <button key={o.state} className="icon" title={t(o.action)} onClick={() => put(id, o.state)}>
@@ -79,6 +101,14 @@ export function ZonePanel({ zones, preferred, forced, excluded, onChange }: Prop
 
   return (
     <div className="zone-panel-side">
+      <div className="zone-quick">
+        <button onClick={fitLevel} title={t("Exclut les zones dont le mob médian est hors de {lo}–{hi} (les villes et zones choisies ne changent pas).", { lo, hi })}>
+          {t("Zones pour le niveau {n}", { n: level })}
+        </button>
+        <button className="link" disabled={excluded.length === 0} onClick={() => onChange(preferred, forced, [])}>
+          {t("Retirer les exclusions")}
+        </button>
+      </div>
       <input type="search" placeholder={t("Rechercher une zone…")} value={query} onChange={(e) => setQuery(e.target.value)} />
       {query.trim() && (
         <ul className="zone-list results">
@@ -86,7 +116,7 @@ export function ZonePanel({ zones, preferred, forced, excluded, onChange }: Prop
             <li key={z.id} className={stateOf(z.id) ?? ""}>
               <span className="zone-name">
                 {areaName(z)}
-                <small>{continent(z)}</small>
+                <small>{where(z)}</small>
               </span>
               {STATES.map((o) => (
                 <button

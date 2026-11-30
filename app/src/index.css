@@ -2298,6 +2298,12 @@ button.dungeon.excluded b {
   gap: 14px;
   min-width: 0;
 }
+.zone-quick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 .zone-list {
   list-style: none;
   margin: 0;

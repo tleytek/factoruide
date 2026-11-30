@@ -93,6 +93,7 @@ export interface Params {
   all_class_quests: boolean;
   solo_elite_kills: number;
   shortcuts: boolean;
+  zone_gap: number;
   elite_kill_factor: number;
   alns: number;
   excluded_sorts: number[];
@@ -478,7 +479,7 @@ export interface Options {
   /** Innkeepers a new character can start at: NPC ID, name, zone and the sides they welcome (A, H, AH or empty). */
   inns?: { id: number; name: string; zone: string; friendly_to: string }[];
   classes: NamedId[];
-  zones: { id: number; name: string; names?: Record<string, string>; continent: number }[];
+  zones: { id: number; name: string; names?: Record<string, string>; continent: number; levels?: [number, number, number] }[];
   /** The flight paths of the game version (TaxiNodes), and the sides that can use them. */
   flights: { id: number; name: string; continent: number; alliance: boolean; horde: boolean }[];
   dungeons: DungeonOption[];

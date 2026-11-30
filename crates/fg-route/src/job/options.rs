@@ -115,6 +115,37 @@ pub struct ZoneOption {
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub names: BTreeMap<String, String>,
     pub continent: i64,
+    /// Levels of its hostile mobs: [15th percentile, median, 85th percentile] (none: too few
+    /// mobs to tell, the cities).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub levels: Option<[u8; 3]>,
+}
+
+/// Levels of each zone's hostile mobs, [15th percentile, median, 85th percentile], for the
+/// zones with at least `ZONE_LEVEL_MOBS` of them.
+fn zone_mob_levels(conn: &Connection) -> Result<HashMap<i64, [u8; 3]>> {
+    const ZONE_LEVEL_MOBS: usize = 100;
+    let mut stmt = conn.prepare(
+        "SELECT s.zone_id, coalesce(n.max_level, n.min_level, 1)
+         FROM m_spawn s JOIN m_npc n ON n.id = s.entity_id
+         WHERE s.entity_type = 'npc' AND s.x >= 0 AND coalesce(n.friendly_to, '') = ''",
+    )?;
+    let mut by_zone: HashMap<i64, Vec<u8>> = HashMap::new();
+    for row in stmt.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?)))? {
+        let (zone, level) = row?;
+        if (1..=70).contains(&level) {
+            by_zone.entry(zone).or_default().push(level as u8);
+        }
+    }
+    Ok(by_zone
+        .into_iter()
+        .filter(|(_, l)| l.len() >= ZONE_LEVEL_MOBS)
+        .map(|(zone, mut l)| {
+            l.sort_unstable();
+            let at = |q: f64| l[((l.len() - 1) as f64 * q) as usize];
+            (zone, [at(0.15), at(0.5), at(0.85)])
+        })
+        .collect())
 }
 
 pub fn options(conn: &Connection, overrides: &Overrides) -> Result<Options> {
@@ -168,6 +199,7 @@ pub fn options(conn: &Connection, overrides: &Overrides) -> Result<Options> {
         }
     }
     let names_of = |id: i64| area_names.get(&id).cloned().unwrap_or_default();
+    let zone_levels = zone_mob_levels(conn)?;
     let zones = {
         let mut stmt = conn.prepare(
             "SELECT DISTINCT a.AreaID, t.AreaName_lang, a.MapID FROM client_uimapassignment a
@@ -179,6 +211,7 @@ pub fn options(conn: &Connection, overrides: &Overrides) -> Result<Options> {
                 name: r.get(1)?,
                 names: names_of(r.get(0)?),
                 continent: r.get(2)?,
+                levels: zone_levels.get(&r.get::<_, i64>(0)?).copied(),
             })
         })?
         .collect::<rusqlite::Result<_>>()?
