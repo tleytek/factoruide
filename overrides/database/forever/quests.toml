@@ -3572,3 +3572,15 @@ id = 3671
 zone = 718
 x = 46.17
 y = 38.6
+
+# Timbermaw Hold: Gorn One Eye is of the Timbermaw (faction template 414), whom every character
+# meets Unfriendly (-3500), and an Unfriendly NPC offers no quests. His two Forever quests had no
+# standing in the sources, so the guides sent Unfriendly characters to take them: Neutral first,
+# by the Timbermaw kills the planner already counts.
+[[quest]]
+id = 86814 # Blackmaw Counter-Offensive
+required_reputation = { faction = 576, min = 0 }
+
+[[quest]]
+id = 87346 # Chieftain Bloodmaw
+required_reputation = { faction = 576, min = 0 }
