@@ -189,6 +189,7 @@ impl Q {
             start_spots: None,
             start_dungeon: None,
             held: None,
+            direct: false,
             carried: false,
             late_unlock: false,
             mandatory: false,

@@ -224,7 +224,16 @@ impl QuestBuilder<'_> {
             .filter(|g| *g != quest)
             .collect();
         let name = self.sources.entities.name(EntityKind::Item, item);
-        let at = givers.iter().find_map(|g| self.ender(*g))?;
+        // Where it is got: at the turn-in of a quest the character's race and class can do (the
+        // Cenarion Plant Salve at Maybess Riverbreeze for the Horde, not Arathandris Silversky).
+        let doable = |g: &i64| {
+            (self.sources.rows.iter())
+                .find(|r| r.id == *g)
+                .is_some_and(|r| self.profile.members_of(r.races, r.classes) != 0)
+        };
+        let at = (givers.iter().filter(|g| doable(g)))
+            .chain(givers.iter())
+            .find_map(|g| self.ender(*g))?;
         Some(Objective {
             handed_by: givers,
             ..Objective::plain(

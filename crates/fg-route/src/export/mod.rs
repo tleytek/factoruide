@@ -129,6 +129,8 @@ pub fn build_traced(
     for (n, t) in trace.iter().enumerate() {
         match &t.event {
             Event::Reward { quest, item } => writer.add_reward(&mut steps, *quest, *item),
+            // Handed in with no accept: its turn-in says it all.
+            Event::Stop { stop, .. } if stop.kind == Kind::Accept && stop.is_quest() && model.quests[stop.index as usize].direct => {}
             Event::Farm { kills, xp, .. } => {
                 farmed += kills;
                 farmed_xp += xp;

@@ -110,6 +110,20 @@ pub(super) const TEMPLATES: &[(&str, [&str; 9])] = &[
         ],
     ),
     (
+        "turnin.direct",
+        [
+            "Hand in {quest} at {who} (no need to accept it)",
+            "Rendre {quest} à {who} (sans la prendre)",
+            "{quest} bei {who} abgeben (ohne Annehmen)",
+            "Entregar {quest} a {who} (sin aceptarla)",
+            "Entregar {quest} a {who} (sem aceitar)",
+            "Сдать «{quest}» ({who}), не принимая",
+            "{who}에게 {quest} 완료 (수락 없이)",
+            "向{who}交付{quest}（无需接受）",
+            "向{who}交付{quest}（無需接受）",
+        ],
+    ),
+    (
         "turnin.held",
         [
             "Accept {quest} from {who} and turn it in",

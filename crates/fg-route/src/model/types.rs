@@ -589,6 +589,9 @@ pub struct Quest {
     /// The item its giver offers it for (a book for the library): its accept is looting the
     /// item, taken and turned in together at the giver.
     pub held: Option<i64>,
+    /// Handed in at its giver with no accept: a repeatable quest an object both offers and takes
+    /// back (Felwood's corrupted plants, given their salves): the guide says the hand-in only.
+    pub direct: bool,
     /// An item given on accepting, carried in the bags until the turn-in.
     pub carried: bool,
     /// Class quests: always planned, the optimizer cannot drop them.

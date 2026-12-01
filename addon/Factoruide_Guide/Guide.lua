@@ -341,6 +341,9 @@ function IsDone(step, index)
         return QuestLog.IsComplete(q)
     elseif step.k == "turnin" then
         if QuestLog.IsQuestFlaggedCompleted(q) then return true end
+        -- Handed in with no accept (Felwood's corrupted plants): repeatable, so the game does
+        -- not keep it flagged; done once turned in.
+        if step.dr then return state.handedIn[q] or false end
         return AcceptSkipped(step, index or state.step), true
     elseif step.k == "abandon" then
         -- Done once the quest has left the log (or was never in it).
@@ -1471,6 +1474,7 @@ local function UseRoute(name)
             if s.k == "turnin" and not turninIndex[s.q] then turninIndex[s.q] = i end
             if s.k == "objective" then objectiveQuests[s.q] = true end
             if s.cq then childQuests[s.cq] = true end
+            if s.dr and s.q then childQuests[s.q] = true end
         end
     end
     BuildGroups()

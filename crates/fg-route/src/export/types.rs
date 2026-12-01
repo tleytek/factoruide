@@ -162,6 +162,10 @@ pub struct Step {
     /// library): done once the item is looted; the quest is taken with its turn-in.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub held: bool,
+    /// Turn-in of a quest handed in at its giver with no accept (Felwood's corrupted plants):
+    /// done once handed in, the quest never in the log.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub direct: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub objective: Option<u8>,
     /// The quest's own objective it is, from 1 in the game's order; 0 for what the quest only
@@ -318,6 +322,7 @@ impl Step {
             buy: false,
             inside: false,
             held: false,
+            direct: false,
             objective: None,
             slot: None,
             child: None,

@@ -815,6 +815,7 @@ mod tests {
             buy: false,
             inside: false,
             held: false,
+            direct: false,
             objective: (kind == StepKind::Objective).then_some(0),
             slot: None,
             child: None,

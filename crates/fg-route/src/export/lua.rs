@@ -183,6 +183,9 @@ pub fn to_lua(routes: &[Route]) -> String {
             if s.held {
                 fields.push("hd = true".into());
             }
+            if s.direct {
+                fields.push("dr = true".into());
+            }
             // Mobs on the way: their number (addons before the XP count) and their XP.
             if let Some(n) = s.farm {
                 fields.push(format!("fk = {n}"));

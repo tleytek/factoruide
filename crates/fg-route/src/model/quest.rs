@@ -40,6 +40,11 @@ impl QuestBuilder<'_> {
         };
         let (start_guard, end_guard) = (guard(&givers.starts), guard(&givers.ends));
         let zone_forced = self.zone_forced(r, &givers, &objectives);
+        let direct = r.repeatable
+            && !givers.starts.is_empty()
+            && (givers.starts.iter()).all(|s| {
+                s.kind == EntityKind::Object && givers.ends.iter().any(|e| e.kind == s.kind && e.id == s.id)
+            });
         Quest {
             id: r.id,
             name: r.name.clone(),
@@ -66,6 +71,7 @@ impl QuestBuilder<'_> {
             start_spots: givers.start_spots,
             start_dungeon: givers.start_dungeon,
             held: givers.held,
+            direct,
             carried: r.source_item.is_some_and(|i| i > 0),
             late_unlock: false,
             mandatory: zone_forced

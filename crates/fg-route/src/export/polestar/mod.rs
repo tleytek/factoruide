@@ -358,6 +358,7 @@ fn goals(step: &Step) -> Vec<Goal> {
                 })
                 .into();
         }
+        StepKind::TurnIn if step.quest.is_some() && step.direct => source(quest(Goal::new("turnin", at)).num("direct", true)),
         StepKind::TurnIn if step.quest.is_some() => source(quest(Goal::new("turnin", at))),
         // A child quest handed in on the way to its parent's turn-in (Distracting Jarven): a
         // hand-in straight from the window, with no accept.

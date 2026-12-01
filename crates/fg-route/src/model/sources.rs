@@ -374,6 +374,7 @@ fn quest_rows(conn: &Connection) -> Result<Vec<QuestRow>> {
             level: r.get(2)?,
             min_level: r.get(3)?,
             xp: r.get(4)?,
+            repeatable: r.get::<_, Option<i64>>(8)?.unwrap_or(0) & 1 != 0,
             sort: r.get(5)?,
             races: r.get(6)?,
             classes: r.get(7)?,
@@ -701,6 +702,8 @@ pub(super) struct QuestRow {
     pub(super) min_level: Option<i64>,
     pub(super) xp: i64,
     pub(super) xp_observed: bool,
+    /// Repeatable (SpecialFlags 1).
+    pub(super) repeatable: bool,
     pub(super) sort: Option<i64>,
     pub(super) races: Option<i64>,
     pub(super) classes: Option<i64>,

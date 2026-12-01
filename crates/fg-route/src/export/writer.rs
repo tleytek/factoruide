@@ -305,6 +305,7 @@ impl StepWriter<'_> {
             buy: false,
             inside: false,
             held: false,
+            direct: false,
             objective: None,
             slot: None,
             child: None,
@@ -979,7 +980,14 @@ impl StepWriter<'_> {
             }
             Kind::TurnIn => {
                 step.kind = StepKind::TurnIn;
-                let key = if q.held.is_some() { "turnin.held" } else { "turnin" };
+                step.direct = q.direct;
+                let key = if q.direct {
+                    "turnin.direct"
+                } else if q.held.is_some() {
+                    "turnin.held"
+                } else {
+                    "turnin"
+                };
                 step.say.push(Phrase::new(key).arg("quest", quest).arg("who", who));
                 self.patrol(step, loc);
             }
