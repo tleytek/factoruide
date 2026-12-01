@@ -331,6 +331,7 @@ export const CATALOG: Record<string, Entry> = {
   "Zones trop fortes évitées à pied": { en: "Avoid walking into zones too high" },
   "Les trajets à pied n'entrent pas dans une zone dont le mob hostile médian a plus de N niveaux au-dessus du haut de votre tranche de 5 niveaux (traversée : 5 fois plus chère). 0 = aucune zone évitée.": { en: "Walks don't go into a zone whose median hostile mob is more than N levels above the top of your 5-level band (crossing one costs 5 times more). 0 = no zone avoided." },
   "niv. {lo}–{hi}": { en: "lvl {lo}–{hi}" },
+  "Exclut les zones dont le mob médian dépasse {top} ; les zones plus basses restent (leurs dernières quêtes et les relais des chaînes, comme Ratchet). Les villes et zones choisies ne changent pas.": { en: "Excludes the zones whose median mob is above {top}; lower zones stay (their last quests and the hubs of chains, like Ratchet). Cities and zones you chose stay as they are." },
   "Zones pour le niveau {n}": { en: "Zones for level {n}" },
   "Garder les zones de ce niveau": { en: "Keep zones for this level" },
   "Exclut les zones dont le mob médian est hors de {lo}–{hi} (les villes et zones choisies ne changent pas).": { en: "Excludes the zones whose median mob is outside {lo}–{hi} (cities and zones you chose stay as they are)." },

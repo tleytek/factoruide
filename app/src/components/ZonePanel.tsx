@@ -21,7 +21,9 @@ interface Props {
 }
 
 /** A zone fits a level when its median hostile mob is from 5 below to 3 above it. */
-const FIT_BELOW = 5;
+/// Zones whose median mob is more than this above the level are excluded. Lower zones stay: their
+/// last quests and the hubs of chains (Ratchet in the Barrens for Tanaris and Feralas) are worth
+/// it, and the guide leaves gray quests out by itself.
 const FIT_ABOVE = 3;
 
 type State = "preferred" | "forced" | "excluded";
@@ -69,11 +71,11 @@ export function ZonePanel({ zones, preferred, forced, excluded, level, onChange 
     setSeenLevel(level);
     setFitTo(level);
   }
-  const [lo, hi] = [fitTo - FIT_BELOW, fitTo + FIT_ABOVE];
+  const top = fitTo + FIT_ABOVE;
   const fitLevel = () => {
     const chosen = new Set([...preferred, ...forced]);
     const out = zones
-      .filter((z) => z.levels && !chosen.has(z.id) && (z.levels[1] < lo || z.levels[1] > hi))
+      .filter((z) => z.levels && !chosen.has(z.id) && z.levels[1] > top)
       .map((z) => z.id);
     onChange(preferred, forced, [...new Set([...excluded, ...out])]);
   };
@@ -120,7 +122,7 @@ export function ZonePanel({ zones, preferred, forced, excluded, level, onChange 
             style={{ width: "4.5em" }}
           />
         </label>
-        <button onClick={fitLevel} title={t("Exclut les zones dont le mob médian est hors de {lo}–{hi} (les villes et zones choisies ne changent pas).", { lo, hi })}>
+        <button onClick={fitLevel} title={t("Exclut les zones dont le mob médian dépasse {top} ; les zones plus basses restent (leurs dernières quêtes et les relais des chaînes, comme Ratchet). Les villes et zones choisies ne changent pas.", { top })}>
           {t("Garder les zones de ce niveau")}
         </button>
         <button className="link" disabled={excluded.length === 0} onClick={() => onChange(preferred, forced, [])}>
