@@ -741,6 +741,9 @@ impl Simulator<'_> {
         let Some((faction, min)) = self.quest(stop.index).required_reputation else {
             return;
         };
+        if !self.params.grinds_reputation(faction) {
+            return;
+        }
         let Some(k) = self.model.followed_index(self.params, faction) else {
             return;
         };

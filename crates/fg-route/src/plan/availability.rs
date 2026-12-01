@@ -111,6 +111,21 @@ impl Availability<'_> {
             && q.skill
                 .is_none_or(|(p, value)| self.model.professions[p].skill_at(s.level) >= value)
             && !self.gray_dead_end(s, q, i)
+            && self.standing_met(s, q)
+    }
+
+    /// Without reputation grinds (`Params::reputation_grinds`), a quest asking for a standing is
+    /// taken once the character has it. An imposed route being replayed takes what it says.
+    fn standing_met(&self, s: &State, q: &Quest) -> bool {
+        let Some((faction, min)) = q.required_reputation else {
+            return true;
+        };
+        self.replaying
+            || self.params.grinds_reputation(faction)
+            || self
+                .model
+                .followed_index(self.params, faction)
+                .is_none_or(|k| f64::from(s.reputation[k]) >= min)
     }
 
     /// A breadcrumb to quest `i` the route must do is not taken yet: taking `i` would close it

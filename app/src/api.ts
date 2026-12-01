@@ -139,6 +139,7 @@ export interface Params {
   min_drop_chance: number;
   max_respawn_wait: number;
   never_wait_respawns: boolean;
+  reputation_grinds: boolean;
   low_drop_weight: number;
   mandatory_penalty: number;
   grind_weight: number;

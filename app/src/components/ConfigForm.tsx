@@ -481,6 +481,12 @@ export function ConfigForm({ options, initial, startCharacter, defaultLocale, on
                   checked={params.never_wait_respawns}
                   onChange={(v) => set("never_wait_respawns", v)}
                 />
+                <Toggle
+                  label={t("Farmer la réputation d'une quête")}
+                  help={t("Tuer des mobs pour la réputation qu'une quête demande avant d'être prise (Neutre avec le Repaire des Grumegueules). Décoché : ces quêtes ne viennent qu'une fois la réputation atteinte par d'autres quêtes, sauf si elle est un objectif.")}
+                  checked={params.reputation_grinds}
+                  onChange={(v) => set("reputation_grinds", v)}
+                />
                 <Level
                   label={t("Monde sur le serveur")}
                   help={t("D'autres joueurs farment les mêmes mobs et objets, et attendent leur tour pour les escortes et les événements : le guide compte l'attente aux petits spots et les évite quand d'autres quêtes rapportent plus.")}

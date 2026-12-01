@@ -236,6 +236,10 @@ pub struct Params {
     pub preferred_zone_weight: f64,
     /// Reputations to reach by the end of the guide (none: reputation weighs nothing).
     pub reputation_goals: Vec<ReputationGoal>,
+    /// Kills for a reputation a quest asks for before it can be taken (Timbermaw Hold's Neutral):
+    /// off, a quest asking for a standing is taken only once other quests' turn-ins brought it
+    /// there, unless that reputation is a goal.
+    pub reputation_grinds: bool,
     /// Seconds of the guide each reputation point missing from `reputation_goals` at its end is
     /// worth: quests giving the reputation are planned until the goal is reached.
     pub reputation_weight: f64,
@@ -613,6 +617,7 @@ impl Default for Params {
             forced_zones: vec![],
             preferred_zone_weight: 0.5,
             reputation_goals: vec![],
+            reputation_grinds: true,
             reputation_weight: 10.0,
             desolace_clan: DesolaceClan::Auto,
             min_efficiency: 0.5,
@@ -764,6 +769,12 @@ impl Params {
             Progression::Normal => 1,
             Progression::Risky => 2,
         }
+    }
+
+    /// Whether the route may kill for `faction`'s reputation to take a quest asking for it
+    /// (`reputation_grinds`, or a goal of the player).
+    pub fn grinds_reputation(&self, faction: i64) -> bool {
+        self.reputation_grinds || self.reputation_goals.iter().any(|g| g.faction == faction)
     }
 
     /// How much a minute of grinding weighs for the optimizer (see `allow_grind`).
