@@ -16,6 +16,8 @@ use std::collections::HashMap;
 const BESIDE_GIVER: f64 = 30.0;
 /// Creatures this close to a dungeon's entrance (yards) are done with its group, before the run.
 const OUTSIDE_NEAR: f64 = 600.0;
+/// Respawn wait (seconds) still counted as none with `never_wait_respawns`.
+const NO_WAIT: f64 = 5.0;
 
 /// Objects used right beside the NPC giving or taking back the quest, no elite around them (the
 /// campfire to sit at next to Kaga Wildhoof, The Great Outdoors): the character stands there to
@@ -156,11 +158,13 @@ impl QuestBuilder<'_> {
         // Quests whose mobs come back too slowly for their kills (sixty Highvale elves among a
         // few spawns returning every 14 minutes): left out once the respawn wait, at the best
         // spot of each objective, goes past `max_respawn_wait`. Class quests are kept.
-        if self.params.max_respawn_wait > 0.0 && !self.sources.class_quest_ids.contains(&r.id) {
+        // With `never_wait_respawns`, no wait at all (a few seconds of rounding aside).
+        let most = if self.params.never_wait_respawns { NO_WAIT } else { self.params.max_respawn_wait };
+        if most > 0.0 && !self.sources.class_quest_ids.contains(&r.id) {
             let wait: f64 = (objs.iter())
                 .map(|o| o.alts.iter().map(|a| a.pool.wait).fold(o.pool.wait, f64::min))
                 .sum();
-            if wait > self.params.max_respawn_wait {
+            if wait > most {
                 return Err("respawns too slow for its kills");
             }
         }

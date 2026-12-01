@@ -431,6 +431,7 @@ fn build_quests(
         auction_house: true,
         min_drop_chance: 0.0,
         max_respawn_wait: 0.0,
+        never_wait_respawns: false,
         ..params.clone()
     };
     let mut asked = QuestBuilder::new(sources, world, profile, &for_asked);

@@ -138,6 +138,7 @@ export interface Params {
   gear_value: number;
   min_drop_chance: number;
   max_respawn_wait: number;
+  never_wait_respawns: boolean;
   low_drop_weight: number;
   mandatory_penalty: number;
   grind_weight: number;

@@ -475,6 +475,12 @@ export function ConfigForm({ options, initial, startCharacter, defaultLocale, on
                   checked={params.allow_elite}
                   onChange={(v) => set("allow_elite", v)}
                 />
+                <Toggle
+                  label={t("Jamais attendre un respawn")}
+                  help={t("Retire les quêtes dont les mobs à tuer ou à looter ne suffisent pas sur place : il faudrait attendre qu'ils réapparaissent (compté avec le monde sur le serveur). Les quêtes de classe et les quêtes demandées restent.")}
+                  checked={params.never_wait_respawns}
+                  onChange={(v) => set("never_wait_respawns", v)}
+                />
                 <Level
                   label={t("Monde sur le serveur")}
                   help={t("D'autres joueurs farment les mêmes mobs et objets, et attendent leur tour pour les escortes et les événements : le guide compte l'attente aux petits spots et les évite quand d'autres quêtes rapportent plus.")}

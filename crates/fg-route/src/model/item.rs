@@ -669,6 +669,8 @@ objectives = [{ creature = 990102, amount = 8 }]
         assert!(!p.model.index.contains_key(&990106), "the respawns take longer than fifteen minutes");
         let p = ghoul_ribs(&serde_json::json!({"max_respawn_wait": 900}), &[990106]);
         assert!(p.model.index.contains_key(&990106), "asked for by the player, the quest stays");
+        let p = ghoul_ribs(&serde_json::json!({"never_wait_respawns": true}), &[]);
+        assert!(!p.model.index.contains_key(&990106), "eight kills at one spawn wait for it");
     }
 
     #[test]

@@ -339,6 +339,7 @@ pub fn options(conn: &Connection, overrides: &Overrides) -> Result<Options> {
         params: Params {
             zone_gap: 2.0,
             max_respawn_wait: 900.0,
+            never_wait_respawns: true,
             ..overrides.params.clone()
         },
         max_level: overrides.params.edition.rules().max_level,

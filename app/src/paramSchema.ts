@@ -219,7 +219,7 @@ export const sections: Section[] = [
 ];
 
 /** Settings of the simple view (left out of the advanced sections). */
-export const SIMPLE_KEYS: (keyof Params)[] = ["dungeons", "allow_elite", "crowded", "progression", "dungeon_from", "dungeon_to", "death_skips", "desolace_clan"];
+export const SIMPLE_KEYS: (keyof Params)[] = ["dungeons", "allow_elite", "never_wait_respawns", "crowded", "progression", "dungeon_from", "dungeon_to", "death_skips", "desolace_clan"];
 
 /** Speed presets applied on top of the defaults. */
 export const presets: { label: string; values: Partial<Params> }[] = [

@@ -295,6 +295,10 @@ pub struct Params {
     /// spot of each objective and with the server's crowd, `crowded`) is left out, unless it is
     /// a class quest or the player asked for it (0: none left out).
     pub max_respawn_wait: f64,
+    /// Leave out every quest whose kills (or drops) ever wait for a respawn: the best spot of each
+    /// objective holds enough mobs, or they come back faster than they are killed. Overrides
+    /// `max_respawn_wait`; class quests and the ones the player asked for are kept.
+    pub never_wait_respawns: bool,
     /// The kills of a quest item that drop nothing (`1 - rate` of them) weigh this much more
     /// than their time, in the score and when a quest is weighed against grinding: the rarer the
     /// drop, the heavier the quest (0: their time only).
@@ -636,6 +640,7 @@ impl Default for Params {
             gear_value: 0.5,
             min_drop_chance: 0.0,
             max_respawn_wait: 0.0,
+            never_wait_respawns: false,
             low_drop_weight: 0.0,
             class_power_slack: 600.0,
             tidy_slack: 30.0,
