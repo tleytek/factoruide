@@ -538,7 +538,7 @@ values = { area = 1581, name = "The Deadmines", entrance_zone = 40, entrance_x =
             .open();
         let request = serde_json::from_value(serde_json::json!({
             "race":"human", "class":"warrior", "from_level":18, "to_level":25,
-            "params":{"edition":"classic", "all_class_quests":false, "dungeons":false}
+            "params":{"edition":"classic", "all_class_quests":false, "dungeons":false, "max_respawn_wait":0}
         }))
         .unwrap();
         let overrides = job::Overrides::load_edition(
@@ -621,7 +621,7 @@ objectives = [{ creature = 990102, amount = 8 }]
 "#,
             )
             .open();
-        let mut all = serde_json::json!({"edition":"classic", "all_class_quests":false, "dungeons":false});
+        let mut all = serde_json::json!({"edition":"classic", "all_class_quests":false, "dungeons":false, "max_respawn_wait":0});
         all.as_object_mut()
             .expect("an object")
             .extend(params.as_object().cloned().unwrap_or_default());
@@ -660,6 +660,15 @@ objectives = [{ creature = 990102, amount = 8 }]
             p.model.index.contains_key(&990105),
             "asked for by the player, the quest stays"
         );
+    }
+
+    #[test]
+    fn a_kill_quest_waiting_too_long_for_respawns_is_left_out() {
+        // Eight ghouls at one spawn point coming back every five minutes: a half-hour wait.
+        let p = ghoul_ribs(&serde_json::json!({"max_respawn_wait": 900}), &[]);
+        assert!(!p.model.index.contains_key(&990106), "the respawns take longer than fifteen minutes");
+        let p = ghoul_ribs(&serde_json::json!({"max_respawn_wait": 900}), &[990106]);
+        assert!(p.model.index.contains_key(&990106), "asked for by the player, the quest stays");
     }
 
     #[test]

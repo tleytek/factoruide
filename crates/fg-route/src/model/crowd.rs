@@ -49,21 +49,27 @@ impl QuestBuilder<'_> {
         }
     }
 
-    /// Seconds the objective's mobs (or its object) take to come back: the mean of those the
-    /// data knows (Meven Korgal: a minute), else `Params::respawn_time`.
+    /// Seconds the objective's mobs (or its object) take to come back: the median of those the
+    /// data knows (Meven Korgal: a minute; a rare among them, hours, does not set the spot's
+    /// pace), else `Params::respawn_time`.
     fn respawn(&self, o: &Objective, kind: EntityKind) -> f64 {
         let ids: Vec<i64> = if kind == EntityKind::Npc {
             o.mobs.iter().map(|(id, _)| *id).collect()
         } else {
             vec![o.loc.id]
         };
-        let known: Vec<f64> = (ids.iter())
+        let mut known: Vec<f64> = (ids.iter())
             .filter_map(|id| self.sources.entities.respawn.get(&(kind, *id)).copied())
             .collect();
         if known.is_empty() {
-            self.params.respawn_time
+            return self.params.respawn_time;
+        }
+        known.sort_by(f64::total_cmp);
+        let mid = known.len() / 2;
+        if known.len() % 2 == 1 {
+            known[mid]
         } else {
-            known.iter().sum::<f64>() / known.len() as f64
+            (known[mid - 1] + known[mid]) / 2.0
         }
     }
 

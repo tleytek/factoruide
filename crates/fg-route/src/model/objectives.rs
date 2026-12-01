@@ -153,6 +153,17 @@ impl QuestBuilder<'_> {
             o.alts.retain(|a| elite || !a.elite);
             self.measure(r, &mut o.alts);
         }
+        // Quests whose mobs come back too slowly for their kills (sixty Highvale elves among a
+        // few spawns returning every 14 minutes): left out once the respawn wait, at the best
+        // spot of each objective, goes past `max_respawn_wait`. Class quests are kept.
+        if self.params.max_respawn_wait > 0.0 && !self.sources.class_quest_ids.contains(&r.id) {
+            let wait: f64 = (objs.iter())
+                .map(|o| o.alts.iter().map(|a| a.pool.wait).fold(o.pool.wait, f64::min))
+                .sum();
+            if wait > self.params.max_respawn_wait {
+                return Err("respawns too slow for its kills");
+            }
+        }
         mark_beside_givers(&givers.starts, &givers.ends, &mut objs);
         Ok(objs)
     }

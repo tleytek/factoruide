@@ -334,7 +334,13 @@ pub fn options(conn: &Connection, overrides: &Overrides) -> Result<Options> {
                 ))
             })
             .collect::<Result<_>>()?,
-        params: overrides.params.clone(),
+        // Local defaults of a new guide: walks keep out of zones two levels too high, and quests
+        // waiting more than fifteen minutes for respawns are left out.
+        params: Params {
+            zone_gap: 2.0,
+            max_respawn_wait: 900.0,
+            ..overrides.params.clone()
+        },
         max_level: overrides.params.edition.rules().max_level,
     })
 }

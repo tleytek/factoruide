@@ -48,15 +48,21 @@ impl<'a> QuestBuilder<'a> {
         if !self.concerns(row) {
             return Ok(None);
         }
-        // Without elite quests, those the game itself tags Elite are left out, whatever their
-        // objectives look like (Dark Vessels: objects among Jintha'Alor's elites).
-        if !self.params.allow_elite && super::elite_tags::ELITE.binary_search(&row.id).is_ok() {
-            return Err("tagged Elite in game");
-        }
         let skill = self.skill(row);
         self.check_rules(row, skill)?;
         let givers = self.givers(row)?;
         let objectives = self.objectives(row, &givers)?;
+        // Without elite quests, those the game itself tags Elite are left out, whatever their
+        // objectives look like (Dark Vessels: objects among Jintha'Alor's elites). Kept: class
+        // quests, and the lone elites `solo_elite_kills` lets through (Hogger, Tharil'zun),
+        // whose elite objective is still there.
+        if !self.params.allow_elite
+            && super::elite_tags::ELITE.binary_search(&row.id).is_ok()
+            && !self.sources.class_quest_ids.contains(&row.id)
+            && !objectives.iter().any(|o| o.elite)
+        {
+            return Err("tagged Elite in game");
+        }
         Ok(Some(self.assemble(row, skill, givers, objectives)))
     }
 

@@ -291,6 +291,10 @@ pub struct Params {
     /// A quest item whose best known drop rate is under `min_drop_chance` leaves its quest out,
     /// unless the player asked for the quest (0: none left out).
     pub min_drop_chance: f64,
+    /// A quest whose kills wait longer than this for their mobs to respawn (seconds, at the best
+    /// spot of each objective and with the server's crowd, `crowded`) is left out, unless it is
+    /// a class quest or the player asked for it (0: none left out).
+    pub max_respawn_wait: f64,
     /// The kills of a quest item that drop nothing (`1 - rate` of them) weigh this much more
     /// than their time, in the score and when a quest is weighed against grinding: the rarer the
     /// drop, the heavier the quest (0: their time only).
@@ -581,7 +585,7 @@ impl Default for Params {
             common_item_sources: 100,
             common_item_time: 60.0,
             shortcuts: true,
-            zone_gap: 2.0,
+            zone_gap: 8.0,
             link_wait: 120.0,
             elite_kill_factor: 3.0,
             approx_sources: false,
@@ -631,6 +635,7 @@ impl Default for Params {
             dungeon_loot_share: 0.35,
             gear_value: 0.5,
             min_drop_chance: 0.0,
+            max_respawn_wait: 0.0,
             low_drop_weight: 0.0,
             class_power_slack: 600.0,
             tidy_slack: 30.0,
