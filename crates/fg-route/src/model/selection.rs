@@ -2,7 +2,7 @@
 //! character alone) and of its levels, then the rules that leave quests out.
 
 use super::builder::{QuestBuilder, Skip};
-use super::sources::QuestRow;
+use super::sources::{ObjectiveKind, QuestRow};
 
 /// The profession a quest needs: None for no profession, Some(None) for one the profile does not
 /// level, Some(Some((profession index, skill))) otherwise.
@@ -33,6 +33,20 @@ impl QuestBuilder<'_> {
         })
     }
 
+    /// An escort: the quest starts an event (QuestFlags 2) or asks to reach a place, and its text
+    /// says to walk someone along (Escort, Protect, Help ... escape, Show ... the way back).
+    fn is_escort(&self, r: &QuestRow) -> bool {
+        let rows = self.sources.objectives.get(&r.id).map(Vec::as_slice).unwrap_or_default();
+        let event = r.flags.is_some_and(|f| f & 2 != 0) || rows.iter().any(|o| o.0 == ObjectiveKind::Trigger);
+        let says = |t: &str| {
+            let t = t.to_lowercase();
+            ["escort", "protect", "accompany", "ensure ", "safely", "to safety", "escape", "the way back", " reach "]
+                .iter()
+                .any(|w| t.contains(w))
+        };
+        event && (r.objectives_text.as_deref().is_some_and(says) || rows.iter().any(|o| o.2.as_deref().is_some_and(says)))
+    }
+
     pub(super) fn check_rules(&self, r: &QuestRow, skill: QuestSkill) -> Result<(), Skip> {
         if self.excluded.contains(&r.id) {
             return Err("excluded by configuration");
@@ -46,6 +60,9 @@ impl QuestBuilder<'_> {
         }
         if self.sources.cloth_donations.contains(&r.id) && !self.params.cloth_donations {
             return Err("cloth donation");
+        }
+        if self.params.exclude_escorts && !self.sources.class_quest_ids.contains(&r.id) && self.is_escort(r) {
+            return Err("escort quest");
         }
         // A negative spell is one the character must not know yet: the spell the quest teaches
         // (Camping 101's Camp Tent), never known before taking it.

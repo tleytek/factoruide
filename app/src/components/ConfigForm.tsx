@@ -487,6 +487,12 @@ export function ConfigForm({ options, initial, startCharacter, defaultLocale, on
                   checked={params.reputation_grinds}
                   onChange={(v) => set("reputation_grinds", v)}
                 />
+                <Toggle
+                  label={t("Sans quêtes d'escorte")}
+                  help={t("Retire les escortes (accompagner un PNJ attaqué en chemin : OOX, Tooga, Ringo), sauf les quêtes de classe et les quêtes demandées.")}
+                  checked={params.exclude_escorts}
+                  onChange={(v) => set("exclude_escorts", v)}
+                />
                 <Level
                   label={t("Monde sur le serveur")}
                   help={t("D'autres joueurs farment les mêmes mobs et objets, et attendent leur tour pour les escortes et les événements : le guide compte l'attente aux petits spots et les évite quand d'autres quêtes rapportent plus.")}

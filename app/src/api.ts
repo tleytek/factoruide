@@ -140,6 +140,7 @@ export interface Params {
   max_respawn_wait: number;
   never_wait_respawns: boolean;
   reputation_grinds: boolean;
+  exclude_escorts: boolean;
   low_drop_weight: number;
   mandatory_penalty: number;
   grind_weight: number;

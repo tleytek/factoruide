@@ -240,6 +240,9 @@ pub struct Params {
     /// off, a quest asking for a standing is taken only once other quests' turn-ins brought it
     /// there, unless that reputation is a goal.
     pub reputation_grinds: bool,
+    /// Leave out escort quests (walk an NPC somewhere while it is attacked: OOX, Tooga, Ringo),
+    /// unless they are class quests or the player asked for them.
+    pub exclude_escorts: bool,
     /// Seconds of the guide each reputation point missing from `reputation_goals` at its end is
     /// worth: quests giving the reputation are planned until the goal is reached.
     pub reputation_weight: f64,
@@ -618,6 +621,7 @@ impl Default for Params {
             preferred_zone_weight: 0.5,
             reputation_goals: vec![],
             reputation_grinds: true,
+            exclude_escorts: false,
             reputation_weight: 10.0,
             desolace_clan: DesolaceClan::Auto,
             min_efficiency: 0.5,
