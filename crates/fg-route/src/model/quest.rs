@@ -40,7 +40,11 @@ impl QuestBuilder<'_> {
         };
         let (start_guard, end_guard) = (guard(&givers.starts), guard(&givers.ends));
         let zone_forced = self.zone_forced(r, &givers, &objectives);
-        let direct = r.repeatable
+        // Offered and taken back by one object, and repeatable (Felwood's plants) or asking only
+        // for items the character brings (the Hippogryph Egg for The Super Egg-O-Matic): handed
+        // in at the object, the quest never in the log.
+        let items_only = !objectives.is_empty() && objectives.iter().all(|o| o.loc.kind == EntityKind::Item);
+        let direct = (r.repeatable || items_only)
             && !givers.starts.is_empty()
             && (givers.starts.iter()).all(|s| {
                 s.kind == EntityKind::Object && givers.ends.iter().any(|e| e.kind == s.kind && e.id == s.id)

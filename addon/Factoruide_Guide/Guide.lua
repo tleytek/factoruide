@@ -178,6 +178,7 @@ end
 local objectiveQuests = {} -- quests with an objective step
 local questMobs = {} -- creature -> indexes of the objective steps done on it (killed, or dropping an item)
 local childQuests = {} -- child quests handed in on the way to their parent's turn-in
+local directQuests = {} -- quests handed in with no accept (Felwood's plants, the Egg-O-Matic)
 -- Whether the shown step was already done when we arrived on it (manual navigation): the
 -- guide only moves on when the shown step becomes done.
 local arrivedDone = false
@@ -335,6 +336,11 @@ function IsDone(step, index)
         if step.cq then return state.handedIn[step.cq] or QuestLog.IsQuestFlaggedCompleted(step.cq) end
         -- An item to buy: done once in the bags, the quest taken or not yet.
         if step.by and step.id and (FG.ItemCount(step.id) or 0) >= (step.c or 1) then return true end
+        -- An item for a quest handed in with no accept (The Super Egg-O-Matic): done once in the
+        -- bags, the quest never in the log.
+        if directQuests[q] and step.e == "item" and step.id then
+            return state.handedIn[q] or (FG.ItemCount(step.id) or 0) >= (step.c or 1)
+        end
         if not QuestLog.IsOnQuest(q) or ObjectivesLoading(q) then return false end
         local o = FindObjective(step)
         if o then return o.finished end
@@ -1458,6 +1464,7 @@ local function UseRoute(name)
     wipe(turninIndex)
     wipe(objectiveQuests)
     wipe(childQuests)
+    wipe(directQuests)
     wipe(questMobs)
     wipe(wasDone)
     for i, s in ipairs(route and route.steps or {}) do
@@ -1474,7 +1481,7 @@ local function UseRoute(name)
             if s.k == "turnin" and not turninIndex[s.q] then turninIndex[s.q] = i end
             if s.k == "objective" then objectiveQuests[s.q] = true end
             if s.cq then childQuests[s.cq] = true end
-            if s.dr and s.q then childQuests[s.q] = true end
+            if s.dr and s.q then childQuests[s.q] = true; directQuests[s.q] = true end
         end
     end
     BuildGroups()
