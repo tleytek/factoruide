@@ -33,18 +33,21 @@ impl QuestBuilder<'_> {
         })
     }
 
-    /// An escort: the quest starts an event (QuestFlags 2) or asks to reach a place, and its text
-    /// says to walk someone along (Escort, Protect, Help ... escape, Show ... the way back).
+    /// An escort: its text says to walk someone along (Escort, Show ... the way back), or the quest
+    /// starts an event (QuestFlags 2) or asks to reach a place and says Protect, Help ... escape.
     fn is_escort(&self, r: &QuestRow) -> bool {
         let rows = self.sources.objectives.get(&r.id).map(Vec::as_slice).unwrap_or_default();
         let event = r.flags.is_some_and(|f| f & 2 != 0) || rows.iter().any(|o| o.0 == ObjectiveKind::Trigger);
-        let says = |t: &str| {
+        // Words that make it an escort by themselves (Oasis: "Show ... Tooga the way back to his
+        // wife", no event flag), and those that do with an event.
+        let says = |t: &str, words: &[&str]| {
             let t = t.to_lowercase();
-            ["escort", "protect", "accompany", "ensure ", "safely", "to safety", "escape", "the way back", " reach "]
-                .iter()
-                .any(|w| t.contains(w))
+            words.iter().any(|w| t.contains(w))
         };
-        event && (r.objectives_text.as_deref().is_some_and(says) || rows.iter().any(|o| o.2.as_deref().is_some_and(says)))
+        let texts = || r.objectives_text.iter().map(String::as_str).chain(rows.iter().filter_map(|o| o.2.as_deref()));
+        const SURE: [&str; 4] = ["escort", "accompany", "the way back", "to safety"];
+        const WITH_EVENT: [&str; 5] = ["protect", "ensure ", "safely", "escape", " reach "];
+        texts().any(|t| says(t, &SURE)) || event && texts().any(|t| says(t, &WITH_EVENT))
     }
 
     pub(super) fn check_rules(&self, r: &QuestRow, skill: QuestSkill) -> Result<(), Skip> {
