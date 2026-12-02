@@ -342,6 +342,7 @@ pub fn options(conn: &Connection, overrides: &Overrides) -> Result<Options> {
             never_wait_respawns: true,
             reputation_grinds: false,
             exclude_escorts: true,
+            min_quest_share: 0.01,
             ..overrides.params.clone()
         },
         max_level: overrides.params.edition.rules().max_level,

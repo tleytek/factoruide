@@ -298,6 +298,10 @@ pub struct Params {
     /// A quest item whose best known drop rate is under `min_drop_chance` leaves its quest out,
     /// unless the player asked for the quest (0: none left out).
     pub min_drop_chance: f64,
+    /// A quest with work to do (kills, items) whose own reward, with the chain it opens, is under
+    /// this share of the XP to the next level is left out (0: none). Quests that only ask to go
+    /// from one NPC to another stay.
+    pub min_quest_share: f64,
     /// A quest whose kills wait longer than this for their mobs to respawn (seconds, at the best
     /// spot of each objective and with the server's crowd, `crowded`) is left out, unless it is
     /// a class quest or the player asked for it (0: none left out).
@@ -648,6 +652,7 @@ impl Default for Params {
             dungeon_loot_share: 0.35,
             gear_value: 0.5,
             min_drop_chance: 0.0,
+            min_quest_share: 0.0,
             max_respawn_wait: 0.0,
             never_wait_respawns: false,
             low_drop_weight: 0.0,

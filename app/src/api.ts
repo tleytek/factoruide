@@ -138,6 +138,7 @@ export interface Params {
   gear_value: number;
   min_drop_chance: number;
   max_respawn_wait: number;
+  min_quest_share: number;
   never_wait_respawns: boolean;
   reputation_grinds: boolean;
   exclude_escorts: boolean;

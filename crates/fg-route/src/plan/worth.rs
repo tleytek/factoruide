@@ -24,6 +24,9 @@ pub(crate) struct Worth<'w> {
     pub(crate) credit: &'w std::collections::HashMap<i64, Vec<(u32, u8, f64)>>,
 }
 
+/// Seconds of work a quest may ask and still count as none (a word to an NPC, an item to pick up).
+const FREE_WORK: f64 = 60.0;
+
 impl Worth<'_> {
     fn quest(&self, i: u32) -> &Quest {
         &self.model.quests[i as usize]
@@ -61,6 +64,24 @@ impl Worth<'_> {
             + q.start_uses * self.params.object_time
             + q.start_wait;
         travel + work + start + self.params.stop_overhead * (2 + q.objectives.len()) as f64
+    }
+
+    /// The work quest `i` asks for besides going from its giver to its turn-in: its objectives at
+    /// their cheapest places (kills, uses, waits) and getting the item that starts it.
+    pub(crate) fn quest_work(&self, i: u32, level: i64, bonus: f64) -> f64 {
+        let q = self.quest(i);
+        let work_at = |o: &Objective| {
+            (o.kills + self.params.low_drop_extra() * o.low_drop_kills) * self.combat.kill_time(level, bonus, o)
+                + o.uses * self.params.object_time
+                + o.extra
+        };
+        let work: f64 = (q.objectives.iter())
+            .map(|o| o.places().map(work_at).fold(f64::INFINITY, f64::min))
+            .filter(|w| w.is_finite())
+            .sum();
+        work + q.start_kills * self.params.kill_time(level, bonus, q.start_mob_level)
+            + q.start_uses * self.params.object_time
+            + q.start_wait
     }
 
     /// The kills quest `i` shares with the open objectives of the log wanting the same mobs
@@ -167,12 +188,23 @@ impl Worth<'_> {
         if past && worth <= 0.0 {
             return false;
         }
-        self.beats_grinding(
-            s,
-            worth,
-            trip + grind + (self.quest_cost(i, level, s.bonus, s.abilities) - saved).max(0.0),
-            level,
-        )
+        // Its work (kills, items, uses: not the walk to its NPCs, the route weighs that) against
+        // grinding: a quest asking only to go from one NPC to another is always worth it (Marvon's
+        // Workshop, 2550 XP for a stop at Ratchet), twelve kills for 550 XP are not.
+        let _ = trip;
+        let work = grind + (self.quest_work(i, level, s.bonus) - saved).max(0.0);
+        if work <= FREE_WORK && worth > 0.0 {
+            return true;
+        }
+        // A quest with work to do gives at least `min_quest_share` of the level in its own reward
+        // and the chain it opens: its kills' XP is the grinding's, not the quest's (twelve kills
+        // for 550 XP at 54, half a percent of the level, are left out).
+        let late = xp::quest_xp(1000, self.quest(i).level, level) as f64 / 1000.0;
+        let own = self.growth.quest_reward(self.quest(i), level) as f64 + self.model.unlocks[i as usize] * late;
+        if own < self.params.min_quest_share * self.growth.rules().to_next_level(level) as f64 {
+            return false;
+        }
+        self.beats_grinding(s, worth, work, level)
     }
 
     /// The kills quest `i` takes first when it asks for a standing the character lacks
