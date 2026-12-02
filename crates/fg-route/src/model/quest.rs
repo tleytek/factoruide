@@ -7,6 +7,10 @@ use super::selection::QuestSkill;
 use super::sources::{LinkKind, ObjectiveKind, QuestRow, SourceKind};
 use super::types::{CompletionWindow, EntityKind, Objective, Quest};
 
+/// Quests an object offers and takes back that the game completes with no accept, the items in
+/// the bags (a player's report: The Super Egg-O-Matic, the Hippogryph Egg handed in at the machine).
+const HANDED_AT_OBJECT: &[i64] = &[2741];
+
 impl QuestBuilder<'_> {
     pub(super) fn assemble(
         &self,
@@ -40,11 +44,9 @@ impl QuestBuilder<'_> {
         };
         let (start_guard, end_guard) = (guard(&givers.starts), guard(&givers.ends));
         let zone_forced = self.zone_forced(r, &givers, &objectives);
-        // Offered and taken back by one object, and repeatable (Felwood's plants) or asking only
-        // for items the character brings (the Hippogryph Egg for The Super Egg-O-Matic): handed
-        // in at the object, the quest never in the log.
-        let items_only = !objectives.is_empty() && objectives.iter().all(|o| o.loc.kind == EntityKind::Item);
-        let direct = (r.repeatable || items_only)
+        // Offered and taken back by one object, and repeatable (Felwood's plants) or known to be
+        // handed in straight away (`HANDED_AT_OBJECT`): the quest never in the log.
+        let direct = (r.repeatable || HANDED_AT_OBJECT.contains(&r.id))
             && !givers.starts.is_empty()
             && (givers.starts.iter()).all(|s| {
                 s.kind == EntityKind::Object && givers.ends.iter().any(|e| e.kind == s.kind && e.id == s.id)
