@@ -192,8 +192,12 @@ impl Worth<'_> {
         // grinding: a quest asking only to go from one NPC to another is always worth it (Marvon's
         // Workshop, 2550 XP for a stop at Ratchet), twelve kills for 550 XP are not.
         let _ = trip;
-        let work = grind + (self.quest_work(i, level, s.bonus) - saved).max(0.0);
-        if work <= FREE_WORK && worth > 0.0 {
+        let own_work = self.quest_work(i, level, s.bonus);
+        let work = grind + (own_work - saved).max(0.0);
+        // Nothing to do but go see NPCs: worth it. Kills shared with other quests do not make a
+        // quest free (Legashi Horns, 525 XP for horns off the satyrs killed anyway): it still has
+        // to give a reward worth its place in the log.
+        if own_work <= FREE_WORK && worth > 0.0 {
             return true;
         }
         // A quest with work to do gives at least `min_quest_share` of the level in its own reward

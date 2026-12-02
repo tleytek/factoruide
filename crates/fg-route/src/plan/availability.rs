@@ -112,6 +112,26 @@ impl Availability<'_> {
                 .is_none_or(|(p, value)| self.model.professions[p].skill_at(s.level) >= value)
             && !self.gray_dead_end(s, q, i)
             && self.standing_met(s, q)
+            && !self.reward_too_small(s, q, i)
+    }
+
+    /// A quest with work to do (kills, items, uses) whose reward, with the chain it opens, is
+    /// under `Params::min_quest_share` of the XP to the next level: not taken, whatever the
+    /// route around it (Legashi Horns, 525 XP at 54 for horns off satyrs killed anyway). Quests
+    /// that only ask to go see NPCs, class quests and the player's own are kept.
+    fn reward_too_small(&self, s: &State, q: &Quest, i: u32) -> bool {
+        let share = self.params.min_quest_share;
+        if share <= 0.0 || q.mandatory || self.replaying {
+            return false;
+        }
+        let work = q.objectives.iter().any(|o| o.kills > 0.0 || o.uses > 0.0 || o.extra > 0.0)
+            || q.start_kills > 0.0;
+        if !work {
+            return false;
+        }
+        let late = xp::quest_xp(1000, q.level, s.level) as f64 / 1000.0;
+        let own = xp::quest_xp(q.xp, q.level, s.level) as f64 + self.model.unlocks[i as usize] * late;
+        own < share * self.params.edition.rules().to_next_level(s.level) as f64
     }
 
     /// Without reputation grinds (`Params::reputation_grinds`), a quest asking for a standing is
