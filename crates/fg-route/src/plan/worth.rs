@@ -208,10 +208,13 @@ impl Worth<'_> {
     /// Whether `worth` XP for `cost` seconds beats grinding.
     fn beats_grinding(&self, s: &State, worth: f64, cost: f64, level: i64) -> bool {
         let efficiency = worth / cost.max(1.0);
-        // Grinding weighs grind_weight times its duration: compare with its effective rate.
+        // Grinding weighs grind_weight times its duration: compare with its effective rate. With
+        // grinding off (`allow_grind`), the bar stays the one of the grind weight set: its
+        // tenfold weight would let any quest pass (two 550 XP repeatables at Zorbin Fandazzle for
+        // twelve minutes), when other quests are what replaces them.
         efficiency
             >= self.params.min_efficiency * self.combat.grind_rate(level, s.bonus, &s.pos)
-                / self.params.grind_weight().max(1.0)
+                / self.params.grind_weight.max(1.0)
     }
 
     /// Whether quest `i`, in the log, is worth finishing from where the character stands: what
