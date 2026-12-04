@@ -23,6 +23,18 @@ const NO_WAIT: f64 = 5.0;
 /// campfire to sit at next to Kaga Wildhoof, The Great Outdoors): the character stands there to
 /// talk to the NPC anyway, so they require no power (`Objective::beside_giver`). The quest's level asked of them
 /// otherwise made the character come back a level later, which the route never did.
+/// The parts of `required_source_items` (JSON) and how many of each: a bare item ID counts 1,
+/// `[item, count]` asks for `count`.
+fn part_counts(json: Option<&str>) -> Vec<(i64, i64)> {
+    let values: Vec<serde_json::Value> = json.and_then(|j| serde_json::from_str(j).ok()).unwrap_or_default();
+    (values.iter())
+        .filter_map(|v| match v {
+            serde_json::Value::Array(pair) => Some((pair.first()?.as_i64()?, pair.get(1)?.as_i64()?.max(1))),
+            _ => v.as_i64().map(|item| (item, 1)),
+        })
+        .collect()
+}
+
 pub(super) fn mark_beside_givers(starts: &[Loc], ends: &[Loc], objs: &mut [Objective]) {
     let beside = |o: &Objective| {
         o.dungeon_of().is_none()
@@ -53,6 +65,9 @@ pub(super) struct QuestContext<'r> {
     pub(super) requirements: Vec<(String, f64)>,
     /// Items an assembled item is made of.
     pub(super) parts: Vec<i64>,
+    /// How many of each part to get (`required_source_items` entries `[item, count]`; 1 for a
+    /// bare item): the slime samples tested for five pure ones (... and a Batch of Ooze).
+    pub(super) part_counts: Vec<(i64, i64)>,
 }
 
 impl Objective {
@@ -130,13 +145,20 @@ impl QuestBuilder<'_> {
         let lasting = objs.iter().any(|o| o.lasts.is_some());
         for (slot, row) in rows.into_iter().enumerate() {
             let kind = row.0;
+            let target = row.1;
             // The item the quest is offered for: in the bags from the accept on.
             if kind == ObjectiveKind::Item && row.1.is_some() && row.1 == givers.held {
                 continue;
             }
             if let Some(mut o) = self.objective(&quest, row)? {
                 // Mobs are killed and items got without the item; the rest uses it.
-                if lasting || !(kind == ObjectiveKind::Item || kind == ObjectiveKind::Creature && o.kills > 0.0) {
+                // An item made from the parts (tested at an object, found in a container): after
+                // them too (the Pure Un'Goro Samples come out of the slime samples tested in
+                // Undercity, so the slimes come first).
+                let made =
+                    kind == ObjectiveKind::Item && first != 0 && target.is_some_and(|item| self.made_from_parts(item));
+                if made || lasting || !(kind == ObjectiveKind::Item || kind == ObjectiveKind::Creature && o.kills > 0.0)
+                {
                     o.after = first;
                 }
                 let slot = u8::try_from(slot + 1).ok();
@@ -210,15 +232,23 @@ impl QuestBuilder<'_> {
             zone,
             approx: self.params.approx_sources.then_some((anchor, zone, 0usize)),
             requirements: parse_requirements(r.requirements.clone()),
-            parts: r
-                .source_items
-                .as_deref()
-                .and_then(|j| serde_json::from_str::<Vec<serde_json::Value>>(j).ok())
-                .unwrap_or_default()
-                .iter()
-                .filter_map(serde_json::Value::as_i64)
+            parts: part_counts(r.source_items.as_deref())
+                .into_iter()
+                .map(|(item, _)| item)
                 .collect(),
+            part_counts: part_counts(r.source_items.as_deref()),
         }
+    }
+
+    /// Whether item `item` is got only from an object or a container (no mob drops it, no vendor
+    /// sells it): made from the quest's parts.
+    fn made_from_parts(&self, item: i64) -> bool {
+        let origins = self.sources.item_origins.get(&item);
+        origins.is_some_and(|o| {
+            !o.is_empty()
+                && o.iter()
+                    .all(|(k, _)| matches!(k, SourceKind::Object | SourceKind::Item))
+        })
     }
 
     /// Items the quest needs that no objective asks for, used on its objectives ("Bring Samuel
@@ -241,7 +271,10 @@ impl QuestBuilder<'_> {
             }
             // Not found where it can be got (from elites, a source unknown): left out, as an
             // item probably given along the quest.
-            if let Ok(Some(mut o)) = self.objective(quest, (ObjectiveKind::Item, Some(item), None, None, Some(1))) {
+            let count = (quest.part_counts.iter())
+                .find(|(i, _)| *i == item)
+                .map_or(1, |(_, n)| *n);
+            if let Ok(Some(mut o)) = self.objective(quest, (ObjectiveKind::Item, Some(item), None, None, Some(count))) {
                 o.lasts = self.sources.item_durations.get(&item).copied();
                 objs.push(o);
             }

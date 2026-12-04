@@ -1080,8 +1080,12 @@ fn quest_source_items(conn: &Connection) -> Result<HashMap<i64, SourceItems>> {
                       LEFT JOIN m_item_source c ON s.from_type = 'item' AND c.item_id = s.from_id
                       WHERE s.item_id = o.target_id
                         AND (s.from_type != 'item' OR c.from_type != 'item')))
-         FROM m_quest q, json_each(json_extract(q.extra, '$.required_source_items')) j
-         LEFT JOIN m_item i ON i.id = j.value",
+         FROM m_quest q,
+              (SELECT q2.id AS qid,
+                      CASE e.type WHEN 'array' THEN json_extract(e.value, '$[0]') ELSE e.value END AS value
+               FROM m_quest q2, json_each(json_extract(q2.extra, '$.required_source_items')) e) j
+         LEFT JOIN m_item i ON i.id = j.value
+         WHERE j.qid = q.id",
     )?;
     let mut out: HashMap<i64, SourceItems> = HashMap::new();
     let rows = stmt.query_map([], |r| {
