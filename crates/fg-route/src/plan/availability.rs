@@ -113,10 +113,28 @@ impl Availability<'_> {
             && !self.gray_dead_end(s, q, i)
             && self.standing_met(s, q)
             && self.below_standing(s, q)
+            && !self.no_xp_dead_end(q, i)
             && !self.reward_too_small(s, q, i)
     }
 
-    /// A quest offered only under a standing (Making Amends: Everlook below Neutral) is not
+    /// A quest giving no XP (a reputation turn-in, a fishing flier) is not taken unless it leads
+    /// somewhere: quests that need it done or an item it hands, a quest it is the breadcrumb for,
+    /// or reputation with a faction that some quest asks a standing with (or a reputation goal).
+    /// Whether that standing is worth the quests it takes is left to the route's time. Class and
+    /// asked quests stay, and those teaching a spell; a profession quest giving only an item
+    /// (Could I get a Fishing Flier?) does not. An imposed route being replayed takes what it says.
+    fn no_xp_dead_end(&self, q: &Quest, i: u32) -> bool {
+        // Part of the minimum reward (`Params::min_quest_share`): off with it.
+        if self.params.min_quest_share <= 0.0 || q.xp > 0 || q.mandatory || q.reward_spell.is_some() || self.replaying {
+            return false;
+        }
+        let leads = !self.followers[i as usize].is_empty() || q.breadcrumb_for.is_some();
+        let standing =
+            (q.reputation.iter()).any(|&(f, v)| v > 0.0 && self.model.followed_index(self.params, f).is_some());
+        !leads && !standing
+    }
+
+    /// A quest offered only under a standing (Making Amends: Everlook below Neutral) is not taken
     /// taken once the character has reached it. An imposed route being replayed takes what it
     /// says.
     fn below_standing(&self, s: &State, q: &Quest) -> bool {

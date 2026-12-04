@@ -4819,6 +4819,47 @@ objectives = [{{ creature = 6, amount = 2 }}]
     assert!(!accepts(1000), "above the cap: not offered");
 }
 
+/// A quest giving no XP and leading nowhere (Could I get a Fishing Flier?, a reputation
+/// turn-in) is not taken under a minimum quest reward; one opening a follow-up is.
+#[test]
+fn a_quest_giving_no_xp_is_taken_only_when_it_leads_somewhere() {
+    let conn = Fixture::new(Edition::Classic)
+        .file("classic_northshire")
+        .toml(
+            r#"
+[[quest]]
+id = 90113
+name = "Could I get a Fishing Flier?"
+level = 3
+xp = 0
+giver = 197
+
+[[quest]]
+id = 90114
+name = "Opening Errand"
+level = 3
+xp = 0
+giver = 197
+
+[[quest]]
+id = 90115
+name = "Real Errand"
+level = 3
+giver = 197
+pre_all = [90114]
+"#,
+        )
+        .open();
+    let accepts = |id: i64, params: &[&str]| {
+        let p = prepare_in(&conn, "human", "warrior", 6, params, None);
+        let q = quest(&p, id).expect("the quest is planned");
+        planner(&p).simulate(&[Stop::quest(q, Kind::Accept)], None).is_some()
+    };
+    assert!(accepts(90113, &[]), "no minimum reward: taken");
+    assert!(!accepts(90113, &["min_quest_share=0.01"]), "no XP, leads nowhere: not taken");
+    assert!(accepts(90114, &["min_quest_share=0.01"]), "no XP, opens a quest: taken");
+}
+
 /// Siding with one Desolace clan leaves out the quests asking for the other's standing; either
 /// (the default) keeps them.
 #[test]
