@@ -627,6 +627,9 @@ pub struct Quest {
     /// The standing it asks for before it is offered: Faction ID and points from Neutral's
     /// bottom (Friendly 3000).
     pub required_reputation: Option<(i64, f64)>,
+    /// The standing it is offered under only: Faction ID and points from Neutral's bottom the
+    /// character must stay below (Making Amends: Everlook under Neutral, 0).
+    pub below_reputation: Option<(i64, f64)>,
     /// The members of the group it is for (race and class), a bit each: the character's 1.
     pub members: u8,
 }

@@ -413,6 +413,12 @@ fn reputation_factions(
         }
         camps.insert(faction, own);
     }
+    // A standing a quest is offered under only is followed too (its turn-ins move it).
+    for (faction, _) in quests.iter().filter_map(|q| q.below_reputation) {
+        if !goals.contains(&faction) && !factions.contains(&faction) {
+            factions.push(faction);
+        }
+    }
     (factions, camps)
 }
 

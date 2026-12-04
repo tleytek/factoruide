@@ -4789,6 +4789,36 @@ fn a_quest_asking_for_more_reputation_than_kills_give_is_left_out() {
     assert!(quest(&p, 90111).is_none());
 }
 
+/// A quest offered only under a standing (Making Amends: Everlook below Neutral) is not taken
+/// by a character already at it (a human starts at 2000 with faction 92).
+#[test]
+fn a_quest_offered_under_a_standing_is_not_taken_above_it() {
+    let fixture = |max: i64| {
+        Fixture::new(Edition::Classic)
+            .file("classic_northshire")
+            .toml(&format!(
+                r#"
+[[quest]]
+id = 90112
+name = "Making Amends"
+level = 3
+giver = 197
+below_reputation = {{ faction = 92, max = {max} }}
+objectives = [{{ creature = 6, amount = 2 }}]
+"#
+            ))
+            .open()
+    };
+    let accepts = |max: i64| {
+        let conn = fixture(max);
+        let p = prepare_in(&conn, "human", "warrior", 6, &[], None);
+        let q = quest(&p, 90112).expect("the quest is planned");
+        planner(&p).simulate(&[Stop::quest(q, Kind::Accept)], None).is_some()
+    };
+    assert!(accepts(2500), "below the cap: offered");
+    assert!(!accepts(1000), "above the cap: not offered");
+}
+
 /// Siding with one Desolace clan leaves out the quests asking for the other's standing; either
 /// (the default) keeps them.
 #[test]

@@ -110,6 +110,14 @@ struct ReputationRequirement {
     min: i64,
 }
 
+/// The standing a quest is offered under only: points from Neutral's bottom to stay below.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ReputationCap {
+    faction: i64,
+    max: i64,
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Object {
@@ -201,6 +209,7 @@ struct Quest {
     /// The JSON of what the quest requires.
     requirements: Option<String>,
     required_reputation: Option<ReputationRequirement>,
+    below_reputation: Option<ReputationCap>,
 }
 
 /// Where an item comes from: dropped by an NPC, an object or an item, or sold by a vendor (its
@@ -687,6 +696,12 @@ fn quest(conn: &Connection, q: &Quest) -> Result<()> {
         conn.execute(
             "UPDATE m_quest SET required_min_rep_faction = ?2, required_min_rep_value = ?3 WHERE id = ?1",
             params![q.id, rep.faction, rep.min],
+        )?;
+    }
+    if let Some(cap) = &q.below_reputation {
+        conn.execute(
+            "UPDATE m_quest SET required_max_rep_faction = ?2, required_max_rep_value = ?3 WHERE id = ?1",
+            params![q.id, cap.faction, cap.max],
         )?;
     }
     let relation = |role: &str, kind: &str, id: i64| {

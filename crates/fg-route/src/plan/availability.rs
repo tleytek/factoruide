@@ -112,7 +112,22 @@ impl Availability<'_> {
                 .is_none_or(|(p, value)| self.model.professions[p].skill_at(s.level) >= value)
             && !self.gray_dead_end(s, q, i)
             && self.standing_met(s, q)
+            && self.below_standing(s, q)
             && !self.reward_too_small(s, q, i)
+    }
+
+    /// A quest offered only under a standing (Making Amends: Everlook below Neutral) is not
+    /// taken once the character has reached it. An imposed route being replayed takes what it
+    /// says.
+    fn below_standing(&self, s: &State, q: &Quest) -> bool {
+        let Some((faction, max)) = q.below_reputation else {
+            return true;
+        };
+        self.replaying
+            || self
+                .model
+                .followed_index(self.params, faction)
+                .is_none_or(|k| f64::from(s.reputation[k]) < max)
     }
 
     /// A quest with work to do (kills, items, uses) whose reward, with the chain it opens, is

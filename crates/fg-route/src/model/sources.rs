@@ -355,6 +355,17 @@ fn quest_rows(conn: &Connection) -> Result<Vec<QuestRow>> {
         |r| r.get(0),
     )?;
     let reward_spell = if has_reward_spell { "reward_spell" } else { "NULL" };
+    // Nor the standing a quest is offered under (Making Amends: Everlook below Neutral).
+    let has_max_rep: bool = conn.query_row(
+        "SELECT count(*) > 0 FROM pragma_table_info('m_quest') WHERE name = 'required_max_rep_value'",
+        [],
+        |r| r.get(0),
+    )?;
+    let max_rep = if has_max_rep {
+        "required_max_rep_faction, required_max_rep_value"
+    } else {
+        "NULL, NULL"
+    };
     let mut stmt = conn.prepare(&format!(
         "SELECT id, coalesce(name, ''), level, min_level, coalesce(xp, 0), zone_or_sort, races_mask, classes_mask,
                 special_flags, required_skill_id, required_min_rep_faction, required_spell, breadcrumb_for,
@@ -364,7 +375,8 @@ fn quest_rows(conn: &Connection) -> Result<Vec<QuestRow>> {
                 (SELECT json_group_array(json_extract(t.value, '$[1]'))
                  FROM json_each(extra, '$.extra_objectives') e, json_each(e.value, '$.\"5\"') t
                  WHERE json_extract(t.value, '$[0]') = 'object'),
-                {reward_spell}, objectives_text, json_extract(extra, '$.start_wait'), required_min_rep_value
+                {reward_spell}, objectives_text, json_extract(extra, '$.start_wait'), required_min_rep_value,
+                {max_rep}
          FROM m_quest WHERE status = 'available'"
     ))?;
     let rows = stmt.query_map([], |r| {
@@ -400,6 +412,10 @@ fn quest_rows(conn: &Connection) -> Result<Vec<QuestRow>> {
             objectives_text: r.get(25)?,
             start_wait: r.get(26)?,
             rep_min: r.get(27)?,
+            rep_max: match (r.get::<_, Option<i64>>(28)?, r.get::<_, Option<i64>>(29)?) {
+                (Some(f), Some(v)) if f != 0 => Some((f, v)),
+                _ => None,
+            },
         })
     })?;
     Ok(rows.collect::<rusqlite::Result<_>>()?)
@@ -712,6 +728,9 @@ pub(super) struct QuestRow {
     /// The faction it asks a standing with, and the points from Neutral's bottom.
     pub(super) rep: Option<i64>,
     pub(super) rep_min: Option<i64>,
+    /// The faction whose standing must stay under the points (from Neutral's bottom) for the
+    /// quest to be offered: Making Amends, for those Everlook is below Neutral with.
+    pub(super) rep_max: Option<(i64, i64)>,
     pub(super) spell: Option<i64>,
     pub(super) breadcrumb_for: Option<i64>,
     pub(super) requirements: Option<String>,

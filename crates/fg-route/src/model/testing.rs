@@ -206,6 +206,7 @@ impl Q {
             end_guard: Guard::default(),
             reputation: Vec::new(),
             required_reputation: None,
+            below_reputation: None,
             members: 0xFF,
         };
         Self {
