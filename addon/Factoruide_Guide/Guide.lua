@@ -344,6 +344,9 @@ function IsDone(step, index)
         if not QuestLog.IsOnQuest(q) or ObjectivesLoading(q) then return false end
         local o = FindObjective(step)
         if o then return o.finished end
+        -- An item the quest needs that its log does not list (slime samples to test): done once
+        -- enough are in the bags.
+        if step.e == "item" and step.id and (FG.ItemCount(step.id) or 0) >= (step.c or 1) then return true end
         return QuestLog.IsComplete(q)
     elseif step.k == "turnin" then
         if QuestLog.IsQuestFlaggedCompleted(q) then return true end
